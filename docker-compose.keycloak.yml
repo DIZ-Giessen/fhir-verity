@@ -19,7 +19,7 @@
 
 services:
   keycloak-db:
-    image: postgres:17
+    image: ${POSTGRES_IMAGE:-postgres:17}
     environment:
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?KEYCLOAK_DB_PASSWORD in .env setzen}
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.4
+    image: ${KEYCLOAK_IMAGE:-quay.io/keycloak/keycloak:26.4}
     # Importiert den Realm nur beim ersten Start; danach wird er in der
     # Keycloak-Admin-Konsole (https://<DOMAIN>/kc/admin) gepflegt.
     command: ["start", "--import-realm"]
