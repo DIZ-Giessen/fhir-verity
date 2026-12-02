@@ -1,33 +1,36 @@
 # FHIR Verity - Docker Compose
-#
-# Datenbank: zwei Wege, einer davon muss gewählt werden.
-#
-#   Weg A - externe PostgreSQL
-#     Eine bestehende PostgreSQL wird genutzt. In der .env zeigt DATABASE_URL
-#     auf den externen Host, z. B.
-#       DATABASE_URL=postgresql+asyncpg://verity:<passwort>@db-host.example.org:5432/verity
+
+# ===========================================  Datenbank: zwei Optionen, einer davon muss gewählt werden. =============================================================
+#   Option A - externe PostgreSQL
+#     Eine bestehende PostgreSQL wird genutzt. In der .env zeigt DATABASE_URL auf den externen Host, z. B. DATABASE_URL=postgresql+asyncpg://verity:<passwort>@db-host.example.org:5432/verity
 #     Der Verity-Benutzer braucht CREATE-Rechte auf dem Schema (siehe
 #     documentation/datenbank.md). Die Datei bleibt dafür wie sie ist.
 #
-#   Weg B - mitgelieferte PostgreSQL im Container
-#     Verity bringt seine eigene Datenbank mit, es muss nichts vorbereitet
-#     werden. Dafür unten die drei mit "Weg B" markierten Blöcke einkommentieren
+#   Option B - mitgelieferte PostgreSQL im Container
+#     Verity bringt seine eigene Datenbank mit, es muss nichts vorbereitet werden. Dafür unten die drei mit "Option B" markierten Blöcke einkommentieren
 #     (db-Service, depends_on im backend, pgdata-Volume) und in der .env setzen:
 #       POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB
 #       DATABASE_URL=postgresql+asyncpg://<POSTGRES_USER>:<POSTGRES_PASSWORD>@db:5432/<POSTGRES_DB>
 #     Host ist dann immer "db", die Daten liegen im Volume "pgdata".
-#
-# Anmeldung: Keycloak ist im Betrieb Pflicht (AUTH_ENABLED=true).
+
+# ================================================ Anmeldung: Keycloak ist im Betrieb Pflicht (AUTH_ENABLED=true). ================================================================
+
 #   Eigener Keycloak des Standorts: nur KEYCLOAK_* in der .env setzen.
-#   Kein Keycloak vorhanden: der mitgelieferte wird mit einer Zeile in der
-#   .env zugeschaltet (siehe docker-compose.keycloak.yml): COMPOSE_FILE=docker-compose.yml:docker-compose.keycloak.yml
+#   Wenn Kein Keycloak vorhanden: der mitgelieferte wird mit einer Zeile in der .env zugeschaltet (siehe docker-compose.keycloak.yml): COMPOSE_FILE=docker-compose.yml:docker-compose.keycloak.yml
+
+#================================================= Images ===================================================================
+
+#   Standard ist, der Backend und Frontend auf dem Server selbst zu bauen(docker compose up -d --build).
+#   Hat der Server keinen Internetzugang, werden
+#   die Images vorab gebaut und in eine interne Registry geschoben; der Server
+#   zieht sie dann nur noch. Dafür VERITY_IMAGE_PREFIX, VERITY_VERSION und die  *_IMAGE-Variablen in der .env setzen (siehe documentation/deployment.md, "Server ohne Internet").
 #
 # Details: documentation/deployment.md
 
 services:
-  # --- Weg B: mitgelieferte Datenbank (einkommentieren) ----------------------
+  # --- Option B: mitgelieferte Datenbank (einkommentieren) ----------------------
   # db:
-  #   image: postgres:17
+  #   image: ${POSTGRES_IMAGE:-postgres:17}
   #   environment:
   #     POSTGRES_USER: ${POSTGRES_USER}
   #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -43,17 +46,20 @@ services:
   #   # kein "ports:" - die Datenbank ist nur für das Backend im Compose-Netz erreichbar
 
   backend:
+    # build: baut lokal und taggt mit dem Namen aus image:. Mit Registry wird dieses Image stattdessen gezogen (docker compose pull).
+    image: ${VERITY_IMAGE_PREFIX:-fhir-verity}/backend:${VERITY_VERSION:-latest}
     build: ./backend
     env_file: ./.env
     expose:
       - "8000"
-    # --- Weg B: erst starten, wenn die Datenbank bereit ist (einkommentieren)
+    # --- Option B (Datenbank): erst starten, wenn die Datenbank bereit ist (einkommentieren)
     # depends_on:
     #   db:
     #     condition: service_healthy
     restart: unless-stopped
 
   frontend:
+    image: ${VERITY_IMAGE_PREFIX:-fhir-verity}/frontend:${VERITY_VERSION:-latest}
     build: ./frontend
     depends_on:
       - backend
@@ -62,7 +68,7 @@ services:
     restart: unless-stopped
 
   caddy:
-    image: caddy:2
+    image: ${CADDY_IMAGE:-caddy:2}
     environment:
       DOMAIN: ${DOMAIN:-localhost}
       # Standard: Let's-Encrypt-Zertifikat des Hosts. Lokal in der .env CADDY_TLS=internal setzen.
@@ -82,5 +88,5 @@ services:
 volumes:
   caddy_data:
   caddy_config:
-  # --- Weg B: Datenbank-Volume (einkommentieren)
+  # --- Option B: Datenbank-Volume (einkommentieren)
   # pgdata:

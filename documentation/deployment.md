@@ -50,26 +50,26 @@ cp .env.example .env # danach mit den Werten aufüllen
 
 Die wichtigsten Werte:
 
-| Variable                                        | Bedeutung                                                                       |
-| ----------------------------------------------- | ------------------------------------------------------------------------------- |
-| DOMAIN                                          | die Domain, unter der Verity erreichbar ist                                     |
-| DATABASE_URL                                    | vollständige Verbindungs-URL; externer Host (Option A) oder `db` (Option B)     |
-| POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB | nur bei Option B: Zugangsdaten der mitgelieferten Datenbank                     |
-| ENVIRONMENT                                     | `production` setzt das Secure-Cookie                                            |
-| CORS_ORIGINS                                    | erlaubte Origin; im Single-Origin-Betrieb die eigene Domain                     |
-| AUTH_ENABLED                                    | im Betrieb immer `true`; `false` nur mit `ENVIRONMENT=development`              |
-| SESSION_SECRET_KEY                              | zufälliger Schlüssel, siehe unten                                               |
-| BACKEND_BASE_URL / FRONTEND_BASE_URL            | beide die eigene Domain (Single-Origin)                                         |
-| KEYCLOAK_DISCOVERY_URL                          | die OIDC-Discovery-URL des Realms                                               |
-| KEYCLOAK_CLIENT_ID / KEYCLOAK_CLIENT_SECRET     | Zugangsdaten des Keycloak-Clients                                               |
-| INITIAL_ADMIN_USERS                             | Kennungen, die beim ersten Login admin werden                                   |
-| FHIR_ALLOWED_HOSTS                              | Hosts, zu denen Verity sich verbinden darf (FHIR-Server, Token-Endpunkte)       |
-| COMPOSE_FILE / COMPOSE_PATH_SEPARATOR           | nur beim mitgelieferten Keycloak: schaltet `docker-compose.keycloak.yml` zu     |
-| KEYCLOAK_DB_PASSWORD / KEYCLOAK_ADMIN_PASSWORD  | nur beim mitgelieferten Keycloak: Datenbank und Admin-Konsole                   |
-| VERITY_ADMIN_EMAIL / VERITY_ADMIN_PASSWORD      | nur beim mitgelieferten Keycloak: erster Benutzer `verity-admin`                |
-| FHIR_REPORT_PUBLISHER                           | Name des Standorts, der in den FHIR-Reports als Herausgeber erscheint           |
-| VERITY_CANONICAL_BASE                           | optional; kanonische Basis der Reports, Standard ist die Projekt-URL            |
-| EMAIL                                           | SMTP-Zugang für Email Benachrichtigungen                                        |
+| Variable                                        | Bedeutung                                                                   |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| DOMAIN                                          | die Domain, unter der Verity erreichbar ist                                 |
+| DATABASE_URL                                    | vollständige Verbindungs-URL; externer Host (Option A) oder `db` (Option B) |
+| POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB | nur bei Option B: Zugangsdaten der mitgelieferten Datenbank                 |
+| ENVIRONMENT                                     | `production` setzt das Secure-Cookie                                        |
+| CORS_ORIGINS                                    | erlaubte Origin; im Single-Origin-Betrieb die eigene Domain                 |
+| AUTH_ENABLED                                    | im Betrieb immer `true`; `false` nur mit `ENVIRONMENT=development`          |
+| SESSION_SECRET_KEY                              | zufälliger Schlüssel, siehe unten                                           |
+| BACKEND_BASE_URL / FRONTEND_BASE_URL            | beide die eigene Domain (Single-Origin)                                     |
+| KEYCLOAK_DISCOVERY_URL                          | die OIDC-Discovery-URL des Realms                                           |
+| KEYCLOAK_CLIENT_ID / KEYCLOAK_CLIENT_SECRET     | Zugangsdaten des Keycloak-Clients                                           |
+| INITIAL_ADMIN_USERS                             | Kennungen, die beim ersten Login admin werden                               |
+| FHIR_ALLOWED_HOSTS                              | Hosts, zu denen Verity sich verbinden darf (FHIR-Server, Token-Endpunkte)   |
+| COMPOSE_FILE / COMPOSE_PATH_SEPARATOR           | nur beim mitgelieferten Keycloak: schaltet `docker-compose.keycloak.yml` zu |
+| KEYCLOAK_DB_PASSWORD / KEYCLOAK_ADMIN_PASSWORD  | nur beim mitgelieferten Keycloak: Datenbank und Admin-Konsole               |
+| VERITY_ADMIN_EMAIL / VERITY_ADMIN_PASSWORD      | nur beim mitgelieferten Keycloak: erster Benutzer `verity-admin`            |
+| FHIR_REPORT_PUBLISHER                           | Name des Standorts, der in den FHIR-Reports als Herausgeber erscheint       |
+| VERITY_CANONICAL_BASE                           | optional; kanonische Basis der Reports, Standard ist die Projekt-URL        |
+| EMAIL                                           | SMTP-Zugang für Email Benachrichtigungen                                    |
 
 Den Session-Schlüssel mit einem echten Zufallswert setzen:
 
@@ -162,25 +162,28 @@ Verity bringt einen fertig eingerichteten Keycloak mit eigener PostgreSQL mit (`
 1. In der `.env` den Block „Option 2“ einkommentieren und die beiden Zeilen von Option 1 auskommentieren:
 
    ```bash
-   COMPOSE_PATH_SEPARATOR=:
-   COMPOSE_FILE=docker-compose.yml:docker-compose.keycloak.yml
-   KEYCLOAK_DISCOVERY_URL=http://keycloak:8080/kc/realms/verity/.well-known/openid-configuration
-   INITIAL_ADMIN_USERS=verity-admin
-   KEYCLOAK_CLIENT_SECRET=<zufälliger-wert>
-   KEYCLOAK_DB_PASSWORD=<zufälliger-wert>
-   KEYCLOAK_ADMIN_PASSWORD=<zufälliger-wert>
-   VERITY_ADMIN_EMAIL=admin@dein-standort.de
-   VERITY_ADMIN_PASSWORD=<startpasswort>
-   KEYCLOAK_CLIENT_ID=fhir-verity
-   KEYCLOAK_CLIENT_SECRET=change_me
+    COMPOSE_PATH_SEPARATOR=:
+    COMPOSE_FILE=docker-compose.yml:docker-compose.keycloak.yml
+    KEYCLOAK_DISCOVERY_URL=http://keycloak:8080/kc/realms/verity/.well-known/openid-configuration
+    INITIAL_ADMIN_USERS=verity-admin
+    KEYCLOAK_CLIENT_SECRET=<zufälliger-wert>
+    KEYCLOAK_DB_PASSWORD=<zufälliger-wert>
+    KEYCLOAK_ADMIN_PASSWORD=<zufälliger-wert>
+    VERITY_ADMIN_EMAIL=admin@dein-standort.de
+    VERITY_ADMIN_PASSWORD=<startpasswort>
+    KEYCLOAK_CLIENT_ID=fhir-verity
+    KEYCLOAK_CLIENT_SECRET=change_me
    ```
 
    `COMPOSE_FILE` sorgt dafür, dass `docker compose` die Keycloak-Datei automatisch mitlädt; alle Befehle bleiben gleich. Fehlt einer der Werte, bricht `docker compose up` ab und nennt die fehlende Variable.
 
 2. Wie gewohnt starten (siehe „Bauen und Starten“). Keycloak braucht beim ersten Start etwa eine Minute.
 3. `https://<DOMAIN>` öffnen, „Sign in with Keycloak“ wählen und als `verity-admin` mit dem Startpasswort anmelden. Keycloak verlangt dabei ein neues
+
    Passwort. Verity macht `verity-admin` über `INITIAL_ADMIN_USERS` zum Admin.
+
 4. Weitere Benutzer in der Keycloak-Admin-Konsole anlegen: `https://<DOMAIN>/kc/admin`, Benutzer `admin`, Passwort `KEYCLOAK_ADMIN_PASSWORD`. Oben links
+
    den Realm `verity` wählen, dann unter „Users“ einen Benutzer anlegen und im Reiter „Credentials“ ein Passwort setzen. Neue Benutzer starten in Verity als viewer, die
    Rolle vergibt ein Admin in Verity auf der „Users Page“.
 
@@ -222,6 +225,60 @@ docker compose logs -f backend
 
 Erwartet wird der Ablauf: „Running database migrations", dann eine Alembic-Upgrade-Zeile, dann „Starting application" und schließlich „Application
 startup complete". Mit `Strg+C` verlässt man das Log, ohne den Container zu stoppen.
+
+## Server ohne Internet
+
+Hat der Server keinen Zugang zu Docker Hub, PyPI und npm, werden die Images auf einem anderen Rechner gebaut und in eine interne Registry geschoben. Der Server zieht sie nur noch von dort.
+
+### Images bauen und hochladen
+
+Auf einem Rechner mit Internet und Zugang zur Registry, im Repo:
+
+```bash
+git checkout v1.0.0
+docker login registry.example.org:4567
+
+export VERITY_IMAGE_PREFIX=registry.example.org:4567/gruppe/fhir-verity
+export VERITY_VERSION=1.0.0
+docker compose build backend frontend
+docker compose push backend frontend
+```
+
+Caddy kommt sonst von Docker Hub, also einmal mit hochladen:
+
+```bash
+docker pull --platform linux/amd64 caddy:2
+docker tag caddy:2 $VERITY_IMAGE_PREFIX/caddy:2
+docker push $VERITY_IMAGE_PREFIX/caddy:2
+```
+
+Genauso `postgres:17` (nur Option B oder mitgelieferter Keycloak) und `quay.io/keycloak/keycloak:26.4` (nur mitgelieferter Keycloak).
+
+Auf einem Mac mit Apple-Chip vorher `export DOCKER_DEFAULT_PLATFORM=linux/amd64` setzen, sonst laufen die Images auf dem Server nicht.
+
+### Auf dem Server starten
+
+Der Server braucht nur `docker-compose.yml`, `Caddyfile` und eine `.env` (bei mitgeliefertem Keycloak zusätzlich `docker-compose.keycloak.yml` und den Ordner `keycloak/`). In die `.env` zusätzlich:
+
+```bash
+VERITY_IMAGE_PREFIX=registry.example.org:4567/gruppe/fhir-verity
+VERITY_VERSION=1.0.0
+CADDY_IMAGE=registry.example.org:4567/gruppe/fhir-verity/caddy:2
+# POSTGRES_IMAGE=registry.example.org:4567/gruppe/fhir-verity/postgres:17
+# KEYCLOAK_IMAGE=registry.example.org:4567/gruppe/fhir-verity/keycloak:26.4
+```
+
+Dann:
+
+```bash
+docker login registry.example.org:4567
+docker compose pull
+docker compose up -d --no-build
+```
+
+### Update
+
+Neue Version wie oben bauen und hochladen, auf dem Server `VERITY_VERSION` in der `.env` anpassen, dann `docker compose pull` und `docker compose up -d --no-build`. Vor einem Update die Datenbank sichern, die Migrationen laufen beim Start automatisch.
 
 ## Erreichbarkeit testen
 

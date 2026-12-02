@@ -1,6 +1,12 @@
 node_modules/
 .output/
 .nitro/
+.tanstack/
+.vite/
 dist/
 .env
+.env.*
+!.env.example
 .git/
+.idea/
+.vscode/
