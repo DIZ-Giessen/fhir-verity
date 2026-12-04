@@ -13,7 +13,9 @@ RUN useradd -m -u 1000 appuser
 COPY --from=builder /install /usr/local
 COPY . .
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh && chown -R appuser:appuser /app
+# sed entfernt Windows-Zeilenenden, falls das Image unter Windows gebaut wird
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh \
+ && chmod +x /usr/local/bin/docker-entrypoint.sh && chown -R appuser:appuser /app
 USER appuser
 EXPOSE 8000
 ENTRYPOINT ["docker-entrypoint.sh"]
