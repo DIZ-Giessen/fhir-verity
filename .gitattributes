@@ -1,0 +1,7 @@
+# Dateien, die im Linux-Container laufen, immer mit LF auschecken,
+# auch unter Windows (core.autocrlf=true). Sonst startet z. B. das
+# Entrypoint-Skript nicht ("no such file or directory").
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+dockerfile  text eol=lf
+Caddyfile   text eol=lf

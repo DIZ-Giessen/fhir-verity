@@ -226,25 +226,25 @@ docker compose logs -f backend
 Erwartet wird der Ablauf: „Running database migrations", dann eine Alembic-Upgrade-Zeile, dann „Starting application" und schließlich „Application
 startup complete". Mit `Strg+C` verlässt man das Log, ohne den Container zu stoppen.
 
-## Server ohne Internet
+## Images aus einer eigenen Registry
 
-Hat der Server keinen Zugang zu Docker Hub, PyPI und npm, werden die Images auf einem anderen Rechner gebaut und in eine interne Registry geschoben. Der Server zieht sie nur noch von dort.
+Statt auf dem Server zu bauen, können Backend und Frontend zentral gebaut und über eine eigene Container-Registry verteilt werden (z. B. GitLab, Harbor, Nexus). Das ist sinnvoll, wenn der Server keinen Zugriff auf PyPI und npm hat oder wenn auf dem Produktivsystem nur geprüfte Images laufen sollen.
 
-### Images bauen und hochladen
+### Bauen und hochladen
 
 Auf einem Rechner mit Internet und Zugang zur Registry, im Repo:
 
 ```bash
 git checkout v1.0.0
-docker login registry.example.org:4567
+docker login registry.example.org
 
-export VERITY_IMAGE_PREFIX=registry.example.org:4567/gruppe/fhir-verity
+export VERITY_IMAGE_PREFIX=registry.example.org/gruppe/fhir-verity
 export VERITY_VERSION=1.0.0
 docker compose build backend frontend
 docker compose push backend frontend
 ```
 
-Caddy kommt sonst von Docker Hub, also einmal mit hochladen:
+Erreicht der Server auch Docker Hub nicht, Caddy mit in die Registry legen:
 
 ```bash
 docker pull --platform linux/amd64 caddy:2
@@ -252,33 +252,47 @@ docker tag caddy:2 $VERITY_IMAGE_PREFIX/caddy:2
 docker push $VERITY_IMAGE_PREFIX/caddy:2
 ```
 
-Genauso `postgres:17` (nur Option B oder mitgelieferter Keycloak) und `quay.io/keycloak/keycloak:26.4` (nur mitgelieferter Keycloak).
+Genauso `postgres:17` (Option B oder mitgelieferter Keycloak) und `quay.io/keycloak/keycloak:26.4` (mitgelieferter Keycloak).
 
 Auf einem Mac mit Apple-Chip vorher `export DOCKER_DEFAULT_PLATFORM=linux/amd64` setzen, sonst laufen die Images auf dem Server nicht.
 
-### Auf dem Server starten
+### Auf dem Server
 
-Der Server braucht nur `docker-compose.yml`, `Caddyfile` und eine `.env` (bei mitgeliefertem Keycloak zusätzlich `docker-compose.keycloak.yml` und den Ordner `keycloak/`). In die `.env` zusätzlich:
+Der Server braucht nur `docker-compose.yml`, `Caddyfile` und die `.env`, bei mitgeliefertem Keycloak zusätzlich `docker-compose.keycloak.yml` und den Ordner `keycloak/`. In der `.env`:
 
 ```bash
-VERITY_IMAGE_PREFIX=registry.example.org:4567/gruppe/fhir-verity
+VERITY_IMAGE_PREFIX=registry.example.org/gruppe/fhir-verity
 VERITY_VERSION=1.0.0
-CADDY_IMAGE=registry.example.org:4567/gruppe/fhir-verity/caddy:2
-# POSTGRES_IMAGE=registry.example.org:4567/gruppe/fhir-verity/postgres:17
-# KEYCLOAK_IMAGE=registry.example.org:4567/gruppe/fhir-verity/keycloak:26.4
+CADDY_IMAGE=registry.example.org/gruppe/fhir-verity/caddy:2
+# POSTGRES_IMAGE=registry.example.org/gruppe/fhir-verity/postgres:17
+# KEYCLOAK_IMAGE=registry.example.org/gruppe/fhir-verity/keycloak:26.4
 ```
 
-Dann:
+```bash
+docker login registry.example.org
+docker compose pull
+docker compose up -d --no-build
+```
+
+Für den Server reicht ein Zugang, der nur lesen darf (bei GitLab ein Deploy Token mit `read_registry`).
+
+### Ohne Registry
+
+Ist auch keine Registry erreichbar, lassen sich die Images als Datei übertragen:
 
 ```bash
-docker login registry.example.org:4567
-docker compose pull
+# Build-Rechner
+VERITY_VERSION=1.0.0 docker compose build backend frontend
+docker save fhir-verity/backend:1.0.0 fhir-verity/frontend:1.0.0 caddy:2 | gzip > fhir-verity-1.0.0.tar.gz
+
+# Server (.env: VERITY_VERSION=1.0.0)
+docker load -i fhir-verity-1.0.0.tar.gz
 docker compose up -d --no-build
 ```
 
 ### Update
 
-Neue Version wie oben bauen und hochladen, auf dem Server `VERITY_VERSION` in der `.env` anpassen, dann `docker compose pull` und `docker compose up -d --no-build`. Vor einem Update die Datenbank sichern, die Migrationen laufen beim Start automatisch.
+Neue Version bauen und hochladen (bzw. als Datei übertragen), auf dem Server `VERITY_VERSION` in der `.env` anpassen, dann `docker compose pull` und `docker compose up -d --no-build`. Vor einem Update die Datenbank sichern, die Migrationen laufen beim Start automatisch.
 
 ## Erreichbarkeit testen
 

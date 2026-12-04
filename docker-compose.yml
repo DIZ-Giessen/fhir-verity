@@ -20,10 +20,9 @@
 
 #================================================= Images ===================================================================
 
-#   Standard ist, der Backend und Frontend auf dem Server selbst zu bauen(docker compose up -d --build).
-#   Hat der Server keinen Internetzugang, werden
-#   die Images vorab gebaut und in eine interne Registry geschoben; der Server
-#   zieht sie dann nur noch. Dafür VERITY_IMAGE_PREFIX, VERITY_VERSION und die  *_IMAGE-Variablen in der .env setzen (siehe documentation/deployment.md, "Server ohne Internet").
+#   Standard: Backend und Frontend werden auf dem Server gebaut (docker compose up -d --build).
+#   Alternativ kommen die Images aus einer eigenen Registry: dafür VERITY_IMAGE_PREFIX, VERITY_VERSION
+#   und die *_IMAGE-Variablen in der .env setzen (siehe documentation/deployment.md, "Images aus einer eigenen Registry").
 #
 # Details: documentation/deployment.md
 
